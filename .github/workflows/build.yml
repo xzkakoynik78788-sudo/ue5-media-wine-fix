@@ -13,10 +13,17 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y mingw-w64 python3 git
       - name: Fetch MacGameFix sources
         run: chmod +x scripts/fetch-macgamefix.sh && ./scripts/fetch-macgamefix.sh
-      - name: Compile proxy DLL
+      - name: Compile proper proxy DLL
         run: |
-          mkdir -p out
-          x86_64-w64-mingw32-gcc -shared -O2 -o out/version.dll _refs/MacGameFix/fixes/ue5-media-fix.c -lole32 -luuid -lversion
+          mkdir -p out bin_shim
+          ln -sf /usr/bin/x86_64-w64-mingw32-gcc bin_shim/x86_64-w64-mingw32-clang
+          python3 -c '
+          funcs = ["GetFileVersionInfoA","GetFileVersionInfoByHandle","GetFileVersionInfoExA","GetFileVersionInfoExW","GetFileVersionInfoSizeA","GetFileVersionInfoSizeExA","GetFileVersionInfoSizeExW","GetFileVersionInfoSizeW","VerFindFileA","VerFindFileW","VerInstallFileA","VerInstallFileW","VerLanguageNameA","VerLanguageNameW","VerQueryValueA","VerQueryValueW"]
+          open("ref_ver.c","w").write("#include <windows.h>\n" + "\n".join([f"__declspec(dllexport) void WINAPI {f}(void){{}}" for f in funcs]))
+          '
+          x86_64-w64-mingw32-gcc -shared -o reference_version.dll ref_ver.c
+          chmod +x _refs/MacGameFix/fixes/build-proxy.sh
+          MINGW_BIN="$PWD/bin_shim" _refs/MacGameFix/fixes/build-proxy.sh "$PWD/reference_version.dll" "$PWD/_refs/MacGameFix/fixes/ue5-media-fix.c" "$PWD/out"
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
