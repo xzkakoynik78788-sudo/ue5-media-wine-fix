@@ -19,7 +19,7 @@ jobs:
           ln -sf /usr/bin/x86_64-w64-mingw32-gcc bin_shim/x86_64-w64-mingw32-clang
           python3 -c '
           funcs = ["GetFileVersionInfoA","GetFileVersionInfoByHandle","GetFileVersionInfoExA","GetFileVersionInfoExW","GetFileVersionInfoSizeA","GetFileVersionInfoSizeExA","GetFileVersionInfoSizeExW","GetFileVersionInfoSizeW","VerFindFileA","VerFindFileW","VerInstallFileA","VerInstallFileW","VerLanguageNameA","VerLanguageNameW","VerQueryValueA","VerQueryValueW"]
-          open("ref_ver.c","w").write("#include <windows.h>\n" + "\n".join([f"__declspec(dllexport) void WINAPI {f}(void){{}}" for f in funcs]))
+          open("ref_ver.c","w").write("#define WINAPI __stdcall\n" + "\n".join([f"__declspec(dllexport) void WINAPI {f}(void){{}}" for f in funcs]))
           '
           x86_64-w64-mingw32-gcc -shared -o reference_version.dll ref_ver.c
           chmod +x _refs/MacGameFix/fixes/build-proxy.sh
