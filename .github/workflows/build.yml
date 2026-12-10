@@ -24,9 +24,10 @@ jobs:
           x86_64-w64-mingw32-gcc -shared -o reference_version.dll ref_ver.c
           chmod +x _refs/MacGameFix/fixes/build-proxy.sh
           MINGW_BIN="$PWD/bin_shim" _refs/MacGameFix/fixes/build-proxy.sh "$PWD/reference_version.dll" "$PWD/_refs/MacGameFix/fixes/ue5-media-fix.c" "$PWD/out"
+          find out -type f
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: ue5-media-fix-dll
-          path: out/version.dll
+          path: out/**/*.dll
           
