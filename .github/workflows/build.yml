@@ -1,0 +1,25 @@
+name: Build UE5 Media Fix
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y mingw-w64 python3 git
+      - name: Fetch MacGameFix sources
+        run: chmod +x scripts/fetch-macgamefix.sh && ./scripts/fetch-macgamefix.sh
+      - name: Compile proxy DLL
+        run: |
+          mkdir -p out
+          x86_64-w64-mingw32-gcc -shared -O2 -o out/version.dll _refs/MacGameFix/fixes/ue5-media-fix.c -lole32 -luuid -lversion
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ue5-media-fix-dll
+          path: out/version.dll
+          
